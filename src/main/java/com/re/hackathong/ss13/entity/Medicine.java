@@ -15,7 +15,9 @@ public class Medicine {
 
     @Column(name = "unit")
     private String unit;
-
+    // Trong file Medicine.java
+    @Column(name = "expiry_date")
+    private LocalDate expiryDate; // Sử dụng LocalDate cho ngày tháng
     // Hibernate yêu cầu phải có Constructor mặc định (no-args constructor)
     public Medicine() {
     }

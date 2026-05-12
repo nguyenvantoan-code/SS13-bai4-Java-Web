@@ -1,13 +1,11 @@
-1. Tại sao Hibernate bắt buộc phải có @Id?
-   Trong kiến trúc ORM (Object-Relational Mapping), mỗi hàng trong bảng cơ sở dữ liệu phải được ánh xạ duy nhất tới một đối tượng Java.
+1. Tại sao thiếu CascadeType.ALL gây lỗi TransientObjectException?
+   Trong Hibernate, một đối tượng Transient là đối tượng mới được khởi tạo (new), chưa có ID và chưa được quản lý bởi Session.
 
-Định danh duy nhất: @Id đánh dấu thuộc tính là Primary Key (Khóa chính) của bảng. Nếu không có khóa chính, Hibernate sẽ không thể phân biệt được các bản ghi, dẫn đến việc không thể thực hiện các thao tác quan trọng như update(), delete() hoặc load() một đối tượng cụ thể từ database.
+Vấn đề: Khi bạn lưu Prescription (Đơn thuốc), đối tượng này chứa một danh sách PrescriptionDetail (Chi tiết). Nếu các chi tiết này cũng là đối tượng mới (Transient), Hibernate sẽ bối rối vì nó không biết phải xử lý chúng như thế nào khi lưu cha.
 
-Quản lý vòng đời: Hibernate sử dụng ID để kiểm tra xem một đối tượng là "mới" (cần insert) hay đã "tồn tại" (cần update) trong Session.
+Giải pháp: CascadeType.ALL (hoặc cụ thể là PERSIST/SAVE_UPDATE) giống như một lệnh "lan truyền". Nó ra lệnh cho Hibernate: "Khi tôi lưu Đơn thuốc, hãy tự động lưu luôn tất cả các Chi tiết bên trong nó".
 
-2. Cách cấu hình tên bảng khác với tên Class
-   Để thay đổi tên bảng mặc định (thường trùng với tên Class), chúng ta sử dụng Annotation @Table.
+2. Tại sao nên dùng FetchType.LAZY cho danh sách chi tiết?
+   Hiệu năng (Performance): Một Đơn thuốc có thể có hàng chục loại thuốc. Nếu dùng EAGER, mỗi khi bạn chỉ muốn lấy thông tin ngày tháng của Đơn thuốc, Hibernate cũng sẽ thực hiện thêm các lệnh JOIN hoặc SELECT để lấy sạch các chi tiết, gây lãng phí tài nguyên và làm chậm hệ thống.
 
-Cú pháp: @Table(name = "tên_bảng_mong_muốn")
-
-Trong trường hợp này, để đổi từ Medicine thành medicines, ta sẽ dùng: @Table(name = "medicines").
+Cơ chế: LAZY sẽ chỉ tải dữ liệu chi tiết khi bạn thực sự gọi đến hàm getDetails(). Điều này giúp ứng dụng chạy mượt mà hơn, đặc biệt khi xử lý danh sách lớn các đơn thuốc.
